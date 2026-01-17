@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Study — Malta sample</title>
+
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display:flex; flex-direction:column; overflow:hidden; font-family: system-ui, Arial, sans-serif; background:#fff; }
+
+    #topbar{ flex:0 0 auto; background:#fff; border-bottom:1px solid #e5e5e5; padding: 10px 14px; }
+    #content{ flex:1 1 auto; min-height:0; padding: 6px 12px 12px 12px; box-sizing:border-box; }
+
+    #headerRow{ display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+    #titleBlock{ display:flex; flex-direction:column; gap:4px; }
+    #title{ font-size:18px; font-weight:700; margin:0; white-space:nowrap; }
+    #sub{ font-size:13px; color:#444; line-height:1.3; max-width:720px; }
+
+    #progressWrap{ display:flex; align-items:center; gap:8px; font-size:13px; white-space:nowrap; }
+    #progressBar{ width:220px; height:10px; }
+    #progressText{ font-size:13px; }
+
+    .slide{ display:none; padding: 10px 0 0 0; }
+    .slide.active{ display:block; }
+
+    .card{
+      max-width: 980px;
+      margin: 8px auto 0 auto;
+      border:1px solid #e6e6e6;
+      border-radius:10px;
+      padding:14px;
+      box-sizing:border-box;
+      background:#fff;
+    }
+
+    .h1{ font-size:20px; font-weight:700; margin:0 0 6px 0; }
+    .p{ font-size:13px; color:#444; margin:0 0 10px 0; line-height:1.4; }
+
+    .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 760px){
+      .grid{ grid-template-columns: 1fr; }
+      #progressBar{ width:160px; }
+    }
+
+    label{ font-size:13px; color:#333; display:block; margin:0 0 6px 0; }
+    input[type="text"], input[type="number"], select{
+      width:100%;
+      padding:10px;
+      border:1px solid #bbb;
+      border-radius:8px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+
+    .traitsGrid{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 760px){ .traitsGrid{ grid-template-columns: 1fr; } }
+
+    .traitRow{ display:flex; gap:10px; align-items:center; }
+    .traitNum{ width:26px; text-align:right; font-size:12px; color:#666; flex:0 0 auto; }
+
+    .btnRow{ display:flex; justify-content:center; gap:12px; margin: 12px 0 0 0; flex-wrap:wrap; }
+    button{
+      padding:9px 16px;
+      font-size:14px;
+      border:1px solid #777;
+      border-radius:8px;
+      cursor:pointer;
+      background:#f3f3f3;
+    }
+    .primary{ background:#111; color:#fff; border-color:#111; }
+    .ghost{ background:#fff; }
+
+    .error{ color:#b00020; font-size:13px; margin:10px 0 0 0; text-align:center; display:none; }
+
+    /* Map stage */
+    #prompt{ text-align:center; font-size:22px; font-weight:600; margin: 10px 0 8px 0; line-height:1.1; }
+    #prompt strong{ font-weight:800; }
+
+    #buttonRow{ display:flex; justify-content:center; align-items:center; gap:12px; margin: 6px 0 4px 0; flex-wrap:wrap; }
+    #regionButtons{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+
+    .btnN{ background:#1039c1; color:#fff; border-color:#1039c1; }
+    .btnS{ background:#d01212; color:#fff; border-color:#d01212; }
+    .btnE{ background:#eded35; color:#111; border-color:#c8c800; }
+    .btnW{ background:#35d40d; color:#111; border-color:#2db60b; }
+    .btnU{ background:#999; color:#fff; border-color:#999; }
+
+    #undoBtn{ background:#eee; }
+
+    #mapWrap{ position:relative; height:100%; max-width:1400px; margin:0 auto; }
+    #mapWrap svg{
+      width:100%;
+      height:100%;
+      display:block;
+      border:1px solid #ddd;
+      background:#fff;
+      position:relative;
+      z-index:1;
+    }
+
+    #marker{
+      position:absolute;
+      z-index:10;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      transform:translate(-50%,-50%);
+      display:none;
+      pointer-events:none;
+      background:rgba(255,50,120,0.95);
+      box-shadow:0 0 0 6px rgba(255,50,120,0.25);
+      animation:pulse 1.2s infinite;
+    }
+    @keyframes pulse{
+      0%{box-shadow:0 0 0 4px rgba(255,50,120,0.25);}
+      50%{box-shadow:0 0 0 10px rgba(255,50,120,0.1);}
+      100%{box-shadow:0 0 0 4px rgba(255,50,120,0.25);}
+    }
+  </style>
+</head>
+
+<body>
+  <div id="topbar">
+    <div id="headerRow">
+      <div id="titleBlock">
+        <h2 id="title">Short Study</h2>
+        <div id="sub">You will answer a few quick questions, then complete a Europe region categorisation task. There are no correct answers.</div>
+      </div>
+
+      <div id="progressWrap">
+        <progress id="progressBar" value="0" max="100"></progress>
+        <span id="progressText">0%</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" id="slideConsent">
+      <div class="card">
+        <div class="h1">Consent & demographics</div>
+        <div class="p">Participation is voluntary. You may stop at any time. Your responses will be recorded for research purposes.</div>
+
+        <div class="grid">
+          <div>
+            <label for="age">Age (optional)</label>
+            <input id="age" type="number" min="18" max="120" placeholder="e.g., 24" />
+          </div>
+
+          <div>
+            <label for="gender">Gender (optional)</label>
+            <select id="gender">
+              <option value="">Select…</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="nonbinary">Non-binary</option>
+              <option value="prefer_not">Prefer not to say</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="nationality">Nationality (optional)</label>
+            <input id="nationality" type="text" placeholder="e.g. Maltese" />
+          </div>
+
+          <div>
+            <label for="residence">Country of residence (optional)</label>
+            <input id="residence" type="text" placeholder="e.g., Maltese" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+            <input id="consent" type="checkbox" style="margin-top:3px;">
+            <span style="font-size:13px; color:#333;">I am 18+ and I consent to participate in this study.</span>
+          </label>
+        </div>
+
+        <div class="btnRow">
+          <button class="primary" id="consentNext" type="button">Continue</button>
+        </div>
+
+        <div class="error" id="consentError"></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="slidePos">
+      <div class="card">
+        <div class="h1">Describe a typical Maltese</div>
+        <div class="p">Please enter <strong>8 positive traits</strong> (one per box). Use single words or short phrases.</div>
+        <div class="traitsGrid" id="posTraitsGrid"></div>
+
+        <div class="btnRow">
+          <button class="ghost" id="posBack" type="button">Back</button>
+          <button class="primary" id="posNext" type="button">Continue</button>
+        </div>
+
+        <div class="error" id="posError">Please fill in all 8 positive traits.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="slideNeg">
+      <div class="card">
+        <div class="h1">Describe a typical Maltese</div>
+        <div class="p">Please enter <strong>8 negative traits</strong> (one per box). Use single words or short phrases.</div>
+        <div class="traitsGrid" id="negTraitsGrid"></div>
+
+        <div class="btnRow">
+          <button class="ghost" id="negBack" type="button">Back</button>
+          <button class="primary" id="negNext" type="button">Continue</button>
+        </div>
+
+        <div class="error" id="negError">Please fill in all 8 negative traits.</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="slideMapTop">
+      <div id="prompt"></div>
+
+      <div id="buttonRow">
+        <div id="regionButtons">
+          <button class="btnN" data-region="N" type="button">North</button>
+          <button class="btnS" data-region="S" type="button">South</button>
+          <button class="btnE" data-region="E" type="button">East</button>
+          <button class="btnW" data-region="W" type="button">West</button>
+          <button class="btnU" data-region="U" type="button">Not sure</button>
+        </div>
+
+        <button id="undoBtn" type="button">Undo</button>
+      </div>
+
+      <input type="hidden" id="mapData" value="">
+    </div>
+  </div>
+
+  <div id="content">
+    <div id="mapWrap">
+      <div id="marker" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>window.SAMPLE = "MT";</script>
+  <script src="main.js"></script>
+</body>
+</html>
